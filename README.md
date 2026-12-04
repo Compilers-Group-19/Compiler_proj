@@ -1,7 +1,6 @@
 # Mini Compiler (C++)
 
 Term project: a compiler for the class mini language, built in five phases.
-<!-- owner: PS/CSC/23/0213 -->
 Group repository: COMPILER_GROUP_19
 
 | Phase | Deliverable | Due | Status |
@@ -9,9 +8,20 @@ Group repository: COMPILER_GROUP_19
 | 1 | Scanner | 25 Oct 2026 | Done |
 | 2 | Parser | 8 Nov 2026 | Done |
 | 3 | Semantic analysis / IR | 22 Nov 2026 | Done |
-| 4 | Code generation | 6 Dec 2026 | Not started |
+| 4 | Code generation | 6 Dec 2026 |  started |
 | 5 | Optimizer + final demo | 13 Dec 2026 | Not started |
 
+##Team Members
+|GitHub Name | Index Numbers|
+|------------|--------------|
+|Isaac20_7| PS/CSC/23/0207|
+|kweinor| PS/CSC/23/0211|
+|oteng-codes| PS/CSC/23/0208|
+|koffyed| PS/CSC/23/0212|
+|iconzym65| PS/CSC/23/0213|
+|KhofiBoysty| PS/CSC/23/0206|
+|Frimpong304| PS/CSC/23/0210|
+|gyampo1| PS/CSC/23/0215|
 ## Build and run
 
 Requires g++ with C++17 support. Three programs are built:
