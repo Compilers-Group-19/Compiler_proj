@@ -11,7 +11,7 @@ Group repository: COMPILER_GROUP_19
 | 4 | Code generation | 6 Dec 2026 |  started |
 | 5 | Optimizer + final demo | 13 Dec 2026 | Not started |
 
-##Team Members
+## Team Members
 |GitHub Name | Index Numbers|
 |------------|--------------|
 |Isaac20_7| PS/CSC/23/0207|
@@ -22,6 +22,7 @@ Group repository: COMPILER_GROUP_19
 |KhofiBoysty| PS/CSC/23/0206|
 |Frimpong304| PS/CSC/23/0210|
 |gyampo1| PS/CSC/23/0215|
+
 ## Build and run
 
 Requires g++ with C++17 support. Three programs are built:
