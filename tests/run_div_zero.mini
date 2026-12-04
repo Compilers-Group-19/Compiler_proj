@@ -1,0 +1,5 @@
+float x = 1.5;
+float y = x - 1.5;
+print("about to divide");
+print(x / y);
+print("not reached");
