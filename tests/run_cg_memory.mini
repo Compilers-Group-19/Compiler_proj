@@ -1,0 +1,44 @@
+int grid[100];
+float weights[5];
+bool flags[3];
+string names[3];
+
+func int bigLocal(int seed) {
+    int buffer[50000];
+    for (int i = 0; i < 50000; i = i + 1) buffer[i] = (i * seed) % 7;
+    int s = 0;
+    for (int i = 0; i < 50000; i = i + 1) s = s + buffer[i];
+    return s;
+}
+
+func int fresh(int k) {
+    int total = 0;
+    for (int round = 0; round < 3; round = round + 1) {
+        int cells[4];
+        cells[round] = cells[round] + k;
+        total = total + cells[0] + cells[1] + cells[2] + cells[3];
+    }
+    return total;
+}
+
+for (int i = 0; i < 100; i = i + 1) grid[i] = i * i;
+int sum = 0;
+for (int i = 0; i < 100; i = i + 1) sum = sum + grid[i];
+print("grid sum = ", sum);
+
+weights[0] = 0.5;
+weights[4] = weights[0] * 3;
+print("weights: ", weights[0], " ", weights[1], " ", weights[4]);
+flags[1] = true;
+print("flags: ", flags[0], " ", flags[1], " ", flags[2]);
+names[0] = "zero";
+names[2] = "two";
+print("names: [", names[0], "] [", names[1], "] [", names[2], "]");
+print("bigLocal(3) = ", bigLocal(3), ", again = ", bigLocal(5));
+print("fresh(4) = ", fresh(4));
+print("escapes: [a\tb] [\"q\"] [back\\slash]");
+string nul = "a\0b";
+print("length test: ", nul == "a\0b", " ", nul == "a");
+int i = 2;
+grid[i] = grid[i + 1] = 7;
+print("chained: ", grid[2], " ", grid[3]);

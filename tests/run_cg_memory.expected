@@ -1,0 +1,9 @@
+grid sum = 328350
+weights: 0.5 0.0 1.5
+flags: false true false
+names: [zero] [] [two]
+bigLocal(3) = 149999, again = 150001
+fresh(4) = 12
+escapes: [a	b] ["q"] [back\slash]
+length test: true false
+chained: 7 7
