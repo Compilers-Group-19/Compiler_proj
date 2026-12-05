@@ -22,6 +22,7 @@ Group repository: COMPILER_GROUP_19
 |KhofiBoysty| PS/CSC/23/0206|
 |Frimpong304| PS/CSC/23/0210|
 |gyampo1| PS/CSC/23/0215|
+|Reindolff| PS/CSC/23/0209|
 
 ## Build and run
 
