@@ -16,7 +16,7 @@ Group repository: COMPILER_GROUP_19
 | 1 | Scanner | 25 Oct 2026 | Done |
 | 2 | Parser | 8 Nov 2026 | Done |
 | 3 | Semantic analysis / IR | 22 Nov 2026 | Done |
-| 4 | Code generation | 6 Dec 2026 | In progress |
+| 4 | Code generation | 6 Dec 2026 | Done |
 | 5 | Optimizer + final demo | 13 Dec 2026 | Not started |
 
 ## Team Members
@@ -186,13 +186,6 @@ if (analyzer.analyze(*program)) {
 ```
 
 ## Phase 4: Code generation
-
-**Status (5 Dec 2026):** the code generator is written and is being uploaded in 10 parts.
-Parts 1, 2, 4, 5, 6, 7 and 8 are in the repository; parts 3 (stack frame layout), 9 (runtime)
-and 10 (gcc driver, build and test scripts) are still to come. Phase 3 also still needs
-`src/semantic/semantic.h`, `src/semantic/semantic_core.cpp`, `tests/run_control.*`,
-`tests/sem_errors.mini` and `docs/IR.md`. Until then the build skips `compiler`, and `-S` /
-`--build` become available once every Phase 4 part is in.
 
 The code generator (`src/codegen/`, details in `docs/CODEGEN.md`) translates the intermediate
 code into x86-64 assembly (GNU / AT&T syntax) for Windows or Linux, and `--build` assembles

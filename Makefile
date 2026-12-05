@@ -16,10 +16,6 @@ ifneq ($(wildcard src/main_parser.cpp),)
 TARGETS += parser
 endif
 
-# Phase 3 lives in subfolders (src/semantic, src/ir, src/driver), which the
-# scanner and parser builds above never look at. The compiler program is
-# built only once every Phase 3 file is in the repository, so the parts can
-# be pushed in any order without breaking the build.
 PHASE3_FILES := src/semantic/types.h \
                 src/semantic/symbol_table.h \
                 src/semantic/symbol_table.cpp \
@@ -43,6 +39,29 @@ ifeq ($(words $(wildcard $(PHASE3_FILES))),$(words $(PHASE3_FILES)))
 TARGETS += compiler
 endif
 
+PHASE4_FILES := src/codegen/target.h \
+                src/codegen/target.cpp \
+                src/codegen/asm_writer.h \
+                src/codegen/asm_writer.cpp \
+                src/codegen/frame.h \
+                src/codegen/frame.cpp \
+                src/codegen/codegen.h \
+                src/codegen/codegen_program.cpp \
+                src/codegen/codegen_values.cpp \
+                src/codegen/codegen_arith.cpp \
+                src/codegen/codegen_flow.cpp \
+                src/codegen/codegen_calls.cpp \
+                src/codegen/runtime.h \
+                src/codegen/runtime_source.cpp \
+                src/codegen/builder.h \
+                src/codegen/builder.cpp
+COMPILER_DEFS :=
+ifeq ($(words $(wildcard $(PHASE4_FILES))),$(words $(PHASE4_FILES)))
+COMPILER_SRC += $(wildcard src/codegen/*.cpp)
+PHASE3_HDR   += $(wildcard src/codegen/*.h)
+COMPILER_DEFS := -DMINI_CODEGEN
+endif
+
 all: $(TARGETS)
 
 scanner: $(SCANNER_SRC) $(HDR)
@@ -52,7 +71,7 @@ parser: $(PARSER_SRC) $(HDR)
 	$(CXX) $(CXXFLAGS) -o $@ $(PARSER_SRC)
 
 compiler: $(COMPILER_SRC) $(HDR) $(PHASE3_HDR)
-	$(CXX) $(CXXFLAGS) -o $@ $(COMPILER_SRC)
+	$(CXX) $(CXXFLAGS) $(COMPILER_DEFS) -o $@ $(COMPILER_SRC)
 
 # Scanner tests (Phase 1). errors.mini is supposed to fail, hence the leading '-'.
 test: scanner
@@ -67,17 +86,20 @@ test-parser: parser
 	-./parser tests/parse_errors.mini
 	-./parser tests/parse_recovery.mini
 
-# Phase 3 tests. sem_errors.mini is supposed to fail.
 test-compiler: compiler
 	./compiler tests/sample.mini
 	./compiler --run tests/run_functions.mini
 	-./compiler tests/sem_errors.mini
 
-# Every check, with expected results (exit code = number of failures).
+test-codegen: compiler
+	./compiler -S tests/run_functions.mini -o run_functions.s
+	./compiler --build tests/run_functions.mini -o run_functions_demo
+	./run_functions_demo
+
 check: $(TARGETS)
 	bash tests/run_tests.sh
 
 clean:
-	rm -f scanner parser compiler scanner.exe parser.exe compiler.exe
+	rm -f scanner parser compiler scanner.exe parser.exe compiler.exe run_functions.s run_functions_demo run_functions_demo.exe
 
-.PHONY: all test test-parser test-compiler check clean
+.PHONY: all test test-parser test-compiler test-codegen check clean

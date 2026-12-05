@@ -1,0 +1,40 @@
+int a = 1;
+int a = 2;
+print(b);
+int c = 2.5;
+float f = 1;
+bool flag = 1;
+string s = "x" + "y";
+int m = 5 % 2.0;
+if (a) { print(a); }
+while (a + 1) a = 0;
+int arr[3];
+arr = 5;
+arr[1.5] = 1;
+arr[3] = 1;
+a[0] = 1;
+print(arr);
+func int twice(int x) { return x * 2; }
+func void hello() { print("hi"); }
+twice(1, 2);
+twice("no");
+int h = hello();
+a = twice;
+a();
+undefinedFn();
+return 1;
+func int noReturn(int x) { if (x > 0) { return 1; } }
+func void v() { return 5; }
+func int r() { return; }
+func float g() { return true; }
+func int twice(int y) { return y; }
+func int dup(int p, int p) { return p; }
+if (true) int z = 1;
+int self = self + 1;
+bool cmp = 1 < "two";
+bool eq = "a" == 1;
+bool nb = !5;
+int neg = -true;
+int dz = 10 / 0;
+read(arr);
+bool lg = true && 1;
