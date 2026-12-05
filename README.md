@@ -23,6 +23,7 @@ Group repository: COMPILER_GROUP_19
 |Frimpong304| PS/CSC/23/0210|
 |gyampo1| PS/CSC/23/0215|
 |Reindolff| PS/CSC/23/0209|
+|Kelvin Ansah Larbi| PS/CSC/23/0214|
 
 ## Build and run
 
