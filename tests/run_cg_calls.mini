@@ -1,0 +1,66 @@
+func int add6(int a, int b, int c, int d, int e, int f) {
+    return a * 100000 + b * 10000 + c * 1000 + d * 100 + e * 10 + f;
+}
+
+func float mix(int a, float b, bool c, string d, float e) {
+    if (c) print("mix got ", d);
+    return a + b * e;
+}
+
+func string pick(bool first, string x, string y) {
+    if (first) return x;
+    return y;
+}
+
+func bool isOdd(int n) {
+    if (n == 0) return false;
+    return isEven(n - 1);
+}
+
+func bool isEven(int n) {
+    if (n == 0) return true;
+    return isOdd(n - 1);
+}
+
+func int ack(int m, int n) {
+    if (m == 0) return n + 1;
+    if (n == 0) return ack(m - 1, 1);
+    return ack(m - 1, ack(m, n - 1));
+}
+
+int total = 0;
+func void addTo(int n) {
+    total = total + n;
+    if (n > 0) addTo(n - 1);
+}
+
+func int shadow(int x) {
+    int y = x;
+    {
+        int x = y * 2;
+        y = y + x;
+        {
+            int x = 1;
+            y = y + x;
+        }
+    }
+    return x + y;
+}
+
+func int square(int n) { return n * n; }
+
+print("add6 = ", add6(1, 2, 3, 4, 5, 6));
+print("mix = ", mix(2, 1.5, true, "text", 4));
+print("pick = ", pick(true, "left", "right"), " ", pick(false, "left", "right"));
+print("isOdd(7) = ", isOdd(7), ", isEven(10) = ", isEven(10));
+print("ack(2, 3) = ", ack(2, 3));
+addTo(100);
+print("total = ", total);
+print("shadow(5) = ", shadow(5));
+print("nested = ", add6(square(1), square(2), square(3), 0, ack(1, 1), square(square(2))));
+int depth = 0;
+func int count(int n) {
+    if (n == 0) return 0;
+    return 1 + count(n - 1);
+}
+print("count(90000) = ", count(90000));
