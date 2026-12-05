@@ -1,6 +1,14 @@
 # Mini Compiler (C++)
 
 Term project: a compiler for the class mini language, built in five phases.
+It now compiles a mini program all the way to a native x86-64 executable
+(Windows or Linux):
+
+```
+source --> scanner --> parser --> semantic analysis --> IR --> x86-64 assembly --> gcc --> executable
+          (Phase 1)   (Phase 2)        (Phase 3)       (3)         (Phase 4)
+```
+
 Group repository: COMPILER_GROUP_19
 
 | Phase | Deliverable | Due | Status |
@@ -8,7 +16,7 @@ Group repository: COMPILER_GROUP_19
 | 1 | Scanner | 25 Oct 2026 | Done |
 | 2 | Parser | 8 Nov 2026 | Done |
 | 3 | Semantic analysis / IR | 22 Nov 2026 | Done |
-| 4 | Code generation | 6 Dec 2026 |  started |
+| 4 | Code generation | 6 Dec 2026 | In progress |
 | 5 | Optimizer + final demo | 13 Dec 2026 | Not started |
 
 ## Team Members
@@ -27,10 +35,19 @@ Group repository: COMPILER_GROUP_19
 
 ## Build and run
 
-Requires g++ with C++17 support. Three programs are built:
+Requires g++ with C++17 support (gcc is also used by `compiler --build`). Three programs are built:
 - `scanner` (Phase 1): prints the tokens
 - `parser` (Phase 2): scanner + parser, prints the syntax tree
-- `compiler` (Phase 3): scanner + parser + semantic analysis, prints the intermediate code; with `--run` it runs the program
+- `compiler` (Phases 3 and 4): the whole compiler
+
+| Command | Result |
+|---------|--------|
+| `compiler --build prog.mini` | native executable `prog.exe` (Windows) or `prog` (Linux) |
+| `compiler -S prog.mini` | the x86-64 assembly, `prog.s` |
+| `compiler --run prog.mini` | runs the program directly from the intermediate code |
+| `compiler prog.mini` | prints the intermediate code |
+
+Options: `-o <file>` names the output, `--target windows|linux` chooses the assembly target for `-S`.
 
 Windows (PowerShell), from the project root:
 ```
@@ -39,6 +56,8 @@ Windows (PowerShell), from the project root:
 .\parser.exe tests\sample.mini       syntax tree
 .\compiler.exe tests\sample.mini     intermediate code
 .\compiler.exe --run tests\sample.mini   run the program
+.\compiler.exe -S tests\sample.mini     x86-64 assembly (tests\sample.s)
+.\compiler.exe --build tests\sample.mini   executable (tests\sample.exe)
 .\tests\run_tests.ps1                all tests
 ```
 If PowerShell blocks scripts: `powershell -ExecutionPolicy Bypass -File .\build.ps1`
@@ -50,18 +69,20 @@ make
 ./parser tests/sample.mini
 ./compiler tests/sample.mini
 ./compiler --run tests/sample.mini
+./compiler -S tests/sample.mini
+./compiler --build tests/sample.mini
 make check
 ```
 
 Running a program with no argument asks for a file path.
 Exit code: 0 = success, 1 = lexical, syntax or semantic errors, 2 = file or usage error,
-3 = runtime error (`compiler --run` only).
+3 = runtime error (`compiler --run` and compiled programs), 4 = gcc could not build the executable.
 
 Or compile directly with g++:
 ```
 g++ -std=c++17 -Wall -Wextra -O2 -o scanner src/main.cpp src/scanner_*.cpp
 g++ -std=c++17 -Wall -Wextra -O2 -o parser src/main_parser.cpp src/ast_printer.cpp src/parser_*.cpp src/scanner_*.cpp
-g++ -std=c++17 -Wall -Wextra -O2 -o compiler src/driver/*.cpp src/semantic/*.cpp src/ir/*.cpp src/parser_*.cpp src/scanner_*.cpp
+g++ -std=c++17 -Wall -Wextra -O2 -DMINI_CODEGEN -o compiler src/driver/*.cpp src/semantic/*.cpp src/ir/*.cpp src/codegen/*.cpp src/ast_printer.cpp src/parser_*.cpp src/scanner_*.cpp
 ```
 
 ## Repository layout
@@ -74,10 +95,12 @@ docs/
   PARSER.md           parser design, grammar, AST and error handling
   SEMANTIC.md         semantic rules and error messages
   IR.md               the intermediate code and how it is run
+  CODEGEN.md          x86-64 code generation and the runtime
 src/                  Phase 1 and 2 sources (scanner, parser, AST, drivers)
   semantic/           Phase 3a: symbol table, type checking
   ir/                 Phase 3b: intermediate code, its generator and interpreter
-  driver/             Phase 3: the compiler program
+  codegen/            Phase 4: x86-64 code generator, runtime, gcc driver
+  driver/             the compiler program
 tests/                test programs and the scripts that run them
 .github/workflows/    builds and runs the tests on every push
 ```
@@ -162,6 +185,74 @@ if (analyzer.analyze(*program)) {
 }
 ```
 
+## Phase 4: Code generation
+
+**Status (5 Dec 2026):** the code generator is written and is being uploaded in 10 parts.
+Parts 1, 2, 4, 5, 6, 7 and 8 are in the repository; parts 3 (stack frame layout), 9 (runtime)
+and 10 (gcc driver, build and test scripts) are still to come. Phase 3 also still needs
+`src/semantic/semantic.h`, `src/semantic/semantic_core.cpp`, `tests/run_control.*`,
+`tests/sem_errors.mini` and `docs/IR.md`. Until then the build skips `compiler`, and `-S` /
+`--build` become available once every Phase 4 part is in.
+
+The code generator (`src/codegen/`, details in `docs/CODEGEN.md`) translates the intermediate
+code into x86-64 assembly (GNU / AT&T syntax) for Windows or Linux, and `--build` assembles
+and links it with gcc. The two targets differ only in which registers carry the arguments
+of runtime calls, so the same generator serves both.
+
+How the program is laid out:
+
+- every value is 8 bytes (int, double, bool, pointer to a length-prefixed string);
+- globals live in `.bss`, locals and temporaries in stack slots below `rbp`;
+- calls pass arguments on the stack and return the result in `rax`;
+- printing, reading, string comparison and runtime errors are calls into a small C runtime,
+  which `--build` links in with gcc.
+
+Compiled programs behave exactly like `compiler --run`: same output, same runtime error
+messages (array index, division by zero, endless recursion), same exit codes.
+
+Runtime checks are part of the generated code: every array access compares the index with
+the size, integer and float division check for zero, and calls are counted so endless
+recursion stops at 100000 nested calls instead of crashing.
+
+```
+compiler --build program.mini -o demo     executable (demo.exe on Windows)
+compiler -S program.mini                  assembly for this computer (program.s)
+compiler -S --target linux program.mini   assembly for another target (windows or linux)
+```
+
+Example: `func int sq(int n) { return n * n; }` becomes
+
+```
+mini_f_sq:
+    pushq %rbp
+    movq %rsp, %rbp
+    subq $48, %rsp
+    movq 16(%rbp), %rax
+    movq 16(%rbp), %rcx
+    imulq %rcx, %rax
+    movq %rax, -8(%rbp)
+    movq -8(%rbp), %rax
+    movq %rbp, %rsp
+    popq %rbp
+    ret
+```
+
+| File | Contents |
+|------|----------|
+| `src/codegen/target.h`, `target.cpp` | Windows / Linux differences |
+| `src/codegen/asm_writer.h`, `asm_writer.cpp` | writing assembly text, string literals |
+| `src/codegen/frame.h`, `frame.cpp` | stack frame layout |
+| `src/codegen/codegen.h`, `codegen_program.cpp` | the generator class, functions, globals |
+| `src/codegen/codegen_values.cpp` | loading and storing values, runtime calls |
+| `src/codegen/codegen_arith.cpp` | arithmetic and comparisons |
+| `src/codegen/codegen_flow.cpp` | jumps, print, read |
+| `src/codegen/codegen_calls.cpp` | calls, return, arrays |
+| `src/codegen/runtime.h`, `runtime_source.cpp` | the C runtime linked into every program |
+| `src/codegen/builder.h`, `builder.cpp` | running gcc |
+
+The generated code is deliberately simple (every value goes through memory); Phase 5,
+the optimizer, improves it.
+
 ## Tests
 
 | File | Purpose |
@@ -174,7 +265,8 @@ if (analyzer.analyze(*program)) {
 | `tests/parse_edge_ok.mini` | byte order mark, smallest/largest integers; must parse |
 | `tests/too_deep.mini` | 300 nested parentheses give an error, not a crash |
 | `tests/sem_errors.mini` | one example of each semantic error (35 reported in one run) |
-| `tests/run_*.mini` | programs run with `compiler --run`; the output must match `tests/run_*.expected` (input from `run_*.input`) |
+| `tests/run_*.mini` | programs run with `compiler --run` and built with `compiler --build`; both outputs must match `tests/run_*.expected` (input from `run_*.input`) |
+| `tests/run_cg_*.mini`, `tests/run_div_zero.mini` | Phase 4 edge cases: integer wrap-around, float printing, many arguments, deep recursion, large local arrays, strings with `\0` |
 
 Run them all after building:
 ```
@@ -182,4 +274,7 @@ Run them all after building:
 bash tests/run_tests.sh       (Linux / macOS / Git Bash)
 make check                    (same, via make)
 ```
+Each `tests/run_*.mini` program is checked twice: once with `compiler --run` and once as a
+native executable built with `compiler --build`.
+
 Every push to GitHub builds the project and runs the tests on Linux and Windows (see the Actions tab).
