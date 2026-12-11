@@ -1,0 +1,89 @@
+func int constants() {
+    int a = 6 * 7;
+    int b = a + 0;
+    int c = b * 1 - 0;
+    int d = c / 1 + 100 % 7;
+    int unused = a * 1000;
+    return d;
+}
+
+func void wrapping() {
+    int big = 9223372036854775807;
+    int small = -9223372036854775808;
+    int x = big + 1;
+    int y = small * -1;
+    int q = small / -1;
+    int r = small % -1;
+    print("wrap: ", x, " ", y, " ", q, " ", r, " ", -small);
+    print("signs: ", -7 / 2, " ", -7 % 2, " ", 7 / -2, " ", 7 % -2);
+}
+
+func void floats() {
+    float half = 1 / 2.0;
+    float third = 1.0 / 3.0;
+    float mixed = 7 / 2 * 1.0;
+    float neg = -0.0;
+    float sum = 0.1 + 0.2;
+    print("floats: ", half, " ", third, " ", mixed, " ", neg, " ", sum, " ", sum == 0.3);
+    float g = 2.5;
+    float h = g * 0.0;
+    print("zero product: ", h, " ", -h);
+}
+
+func void comparisons() {
+    print("ints: ", 3 < 4, " ", 4 <= 3, " ", 5 == 5, " ", 5 != 5, " ", -1 > -2, " ", 0 >= 0);
+    print("bools: ", true == false, " ", true != false, " ", !true, " ", !!true);
+    print("strings: ", "abc" == "abc", " ", "abc" != "abd", " ", "" == "x");
+}
+
+func int chain(int start) {
+    int a = start;
+    int b = a;
+    int c = b;
+    a = 100;
+    print("chain: ", a, " ", b, " ", c);
+    b = c + a;
+    c = b - b;
+    return b + c;
+}
+
+func int loop(int n) {
+    int total = 0;
+    int step = 2;
+    for (int i = 0; i < n; i = i + 1) {
+        total = total + step;
+        step = step + 1;
+    }
+    return total;
+}
+
+int g = 1;
+func int bumpG() {
+    g = g * 10;
+    return g;
+}
+
+func int globalsAcrossCalls() {
+    int before = g;
+    g = 5;
+    int seen = g;
+    int fromCall = bumpG();
+    int after = g;
+    return before * 1000000 + seen * 10000 + fromCall * 100 + after;
+}
+
+func int keepsDivisionChecks(int d) {
+    int unusedQuotient = 10 / d;
+    return 1;
+}
+
+print("constants() = ", constants());
+wrapping();
+floats();
+comparisons();
+print("chain(7) = ", chain(7));
+print("loop(5) = ", loop(5));
+print("globals = ", globalsAcrossCalls(), ", g = ", g);
+print("keepsDivisionChecks(2) = ", keepsDivisionChecks(2));
+print("keepsDivisionChecks(0) = ", keepsDivisionChecks(0));
+print("not reached");

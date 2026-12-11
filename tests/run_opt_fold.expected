@@ -1,0 +1,14 @@
+constants() = 44
+wrap: -9223372036854775808 -9223372036854775808 -9223372036854775808 0 -9223372036854775808
+signs: -3 -1 -3 1
+floats: 0.5 0.333333 3.0 -0.0 0.3 false
+zero product: 0.0 -0.0
+ints: true false true false true true
+bools: false true false true
+strings: true true false
+chain(7) = chain: 100 7 7
+107
+loop(5) = 20
+globals = 1055050, g = 50
+keepsDivisionChecks(2) = 1
+keepsDivisionChecks(0) = Runtime error at line 76: division by zero
