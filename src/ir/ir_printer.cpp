@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0211  (Phase 3, Part 6)
-
 #include <sstream>
 #include "../ast.h"
 #include "ir.h"

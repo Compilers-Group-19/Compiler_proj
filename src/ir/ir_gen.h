@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0210  
-
 #ifndef IR_IR_GEN_H
 #define IR_IR_GEN_H
 

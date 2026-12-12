@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0209 (Phase 3, Part 9)
-
 #include "ir_interpreter.h"
 #include "../ast.h"
 

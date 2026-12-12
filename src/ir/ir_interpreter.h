@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0209  (Phase 3, Part 9)
-
 #ifndef IR_IR_INTERPRETER_H
 #define IR_IR_INTERPRETER_H
 

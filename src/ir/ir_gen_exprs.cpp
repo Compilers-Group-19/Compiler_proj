@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0208  (Phase 3, Part 8)
-
 #include "ir_gen.h"
 
 Operand IrGenerator::genExpr(const Expr* e) {

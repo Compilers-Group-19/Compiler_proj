@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0210  
-
 #include "ir_gen.h"
 
 Operand IrGenerator::newTemp(IrType type) { return Operand::temp("t" + std::to_string(++tempCount_), type); }
