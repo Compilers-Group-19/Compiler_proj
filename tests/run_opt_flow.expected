@@ -1,0 +1,8 @@
+pick(21) = 42
+deadBranches(5) = 115
+afterReturn(41) = 42
+nested(5) = 10
+whileFlag(7) = 7
+sameTemp: 3 2 0
+deepRecursion(1000) = 1000
+deepRecursion(200000) = Runtime error at line 59: stack overflow: more than 100000 nested calls (endless recursion?)

@@ -1,0 +1,70 @@
+func int pick(int x) {
+    if (true) {
+        return x * 2;
+    } else {
+        print("never printed");
+    }
+    return -1;
+}
+
+func int deadBranches(int x) {
+    int r = 0;
+    if (false) r = 1;
+    if (1 > 2) r = 2;
+    else r = r + x;
+    while (false) r = r + 1000;
+    if (!false && true) r = r + 10;
+    if (false || 2 == 2) r = r + 100;
+    return r;
+}
+
+func int afterReturn(int x) {
+    return x + 1;
+    print("unreachable");
+}
+
+func int nested(int n) {
+    int count = 0;
+    for (int i = 0; i < n; i = i + 1) {
+        for (int j = 0; j < n; j = j + 1) {
+            if (i != j && j < i) count = count + 1;
+            if (false) count = count - 1000;
+        }
+    }
+    return count;
+}
+
+func int whileFlag(int limit) {
+    bool going = true;
+    int steps = 0;
+    while (going) {
+        steps = steps + 1;
+        if (steps >= limit) going = false;
+    }
+    return steps;
+}
+
+func int sameTemp(bool a, bool b) {
+    bool both = a && b;
+    bool either = a || b;
+    int r = 0;
+    if (both) r = r + 1;
+    if (either) r = r + 2;
+    return r;
+}
+
+func int deepRecursion(int n) {
+    if (n == 0) return 0;
+    int unused = n * 2 + 0;
+    return 1 + deepRecursion(n - 1);
+}
+
+print("pick(21) = ", pick(21));
+print("deadBranches(5) = ", deadBranches(5));
+print("afterReturn(41) = ", afterReturn(41));
+print("nested(5) = ", nested(5));
+print("whileFlag(7) = ", whileFlag(7));
+print("sameTemp: ", sameTemp(true, true), " ", sameTemp(true, false), " ", sameTemp(false, false));
+print("deepRecursion(1000) = ", deepRecursion(1000));
+print("deepRecursion(200000) = ", deepRecursion(200000));
+print("not reached");
