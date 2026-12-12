@@ -10,7 +10,7 @@ source --> scanner --> parser --> semantic analysis --> IR --> optimizer --> x86
 ```
 
 **Final demo:** [`docs/DEMO.md`](docs/DEMO.md) has the sample program, the demo script, a
-terminal transcript and screenshots of our compiler building and running it.
+terminal transcript, screenshots and a screen recording of our compiler building and running it.
 
 Group repository: COMPILER_GROUP_19
 
@@ -297,7 +297,7 @@ shrinks from 862 to 461 lines. The optimized program prints exactly the same out
 **Final demo.** `demo/demo.mini` is a small program in the mini language (functions,
 recursion, loops, arrays, floats, strings). `.\demo\run_demo.ps1` (or `bash demo/run_demo.sh`)
 builds the compiler, runs the program with the interpreter, builds it as an optimized
-native executable and runs that. The transcript, screenshots and recording instructions are
+native executable and runs that. The transcript, screenshots and screen recording are
 in [`docs/DEMO.md`](docs/DEMO.md).
 
 ## Tests
