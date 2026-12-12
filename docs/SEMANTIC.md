@@ -1,4 +1,3 @@
-<!-- Owner: PS/CSC/23/0207  (Phase 3, Part 2) -->
 # Phase 3a: Semantic analysis
 
 The parser (Phase 2) only checks that a program has the right *shape*. The

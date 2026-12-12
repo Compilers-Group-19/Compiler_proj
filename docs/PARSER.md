@@ -1,4 +1,3 @@
-# OWNER: PS/CSC/23/0213
 # Phase 2: Parser (syntax analysis)
 
 The parser takes the token stream produced by the scanner (Phase 1) and checks

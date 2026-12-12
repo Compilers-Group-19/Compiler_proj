@@ -1,4 +1,3 @@
-# Owner: PS/CSC/23/0213
 # Phase 1: Scanner (lexical analyzer)
 
 The scanner reads the source text of a mini-language program and turns it into

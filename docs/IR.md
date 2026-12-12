@@ -1,4 +1,3 @@
-<!-- Owner: PS/CSC/23/0208  (Phase 3, Part 6) -->
 # Phase 3b: Intermediate representation (IR)
 
 After semantic analysis succeeds, the program is translated into
