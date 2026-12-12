@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0210  (Phase 4, Part 7)
-
 #include "codegen.h"
 
 void CodeGenerator::genJump(const Instr& in) {

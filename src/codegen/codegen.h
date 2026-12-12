@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0212  (Phase 4, Part 4)
-
 #ifndef CODEGEN_CODEGEN_H
 #define CODEGEN_CODEGEN_H
 

@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0207 (Phase 4, Part 2)
-
 #include "asm_writer.h"
 
 void AsmWriter::ins(const std::string& text) { out_ << "    " << text << "\n"; }

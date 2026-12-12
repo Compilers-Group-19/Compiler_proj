@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0211 (Phase 4, Part 6)
-
 #include "codegen.h"
 
 namespace {

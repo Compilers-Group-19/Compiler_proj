@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0208  (Phase 4, Part 8)
-
 #include <cstddef>
 #include "codegen.h"
 
