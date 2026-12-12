@@ -1,0 +1,65 @@
+int scores[6];
+
+func int gcd(int a, int b) {
+    while (b != 0) {
+        int r = a % b;
+        a = b;
+        b = r;
+    }
+    return a;
+}
+
+func bool isPrime(int n) {
+    if (n < 2) return false;
+    for (int d = 2; d * d <= n; d = d + 1) {
+        if (n % d == 0) return false;
+    }
+    return true;
+}
+
+func int factorial(int n) {
+    if (n <= 1) return 1;
+    return n * factorial(n - 1);
+}
+
+func string grade(int score) {
+    if (score >= 80) return "A";
+    if (score >= 70) return "B";
+    if (score >= 60) return "C";
+    return "F";
+}
+
+print("Group 19 mini compiler - final demo");
+print("-----------------------------------");
+
+print("gcd(84, 36) = ", gcd(84, 36));
+print("10! = ", factorial(10));
+
+int found = 0;
+int n = 2;
+while (found < 10) {
+    if (isPrime(n)) {
+        print("prime #", found + 1, ": ", n);
+        found = found + 1;
+    }
+    n = n + 1;
+}
+
+scores[0] = 91;
+scores[1] = 78;
+scores[2] = 64;
+scores[3] = 55;
+scores[4] = 83;
+scores[5] = 70;
+
+int total = 0;
+int best = 0;
+for (int i = 0; i < 6; i = i + 1) {
+    total = total + scores[i];
+    if (scores[i] > best) best = scores[i];
+    print("student ", i + 1, ": ", scores[i], " -> ", grade(scores[i]));
+}
+float average = total / 6.0;
+print("total = ", total, ", best = ", best, ", average = ", average);
+print("class passed: ", average >= 60.0 && best > 90);
+print("done");

@@ -1,4 +1,3 @@
-// Owner: PS/CSC/23/0210
 #include "scanner.h"
 
 void Scanner::stringLiteral(int startLine, int startCol) {

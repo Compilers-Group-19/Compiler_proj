@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0207
-
 #ifndef TOKEN_H
 #define TOKEN_H
 

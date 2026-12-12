@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0206
-
 #include "scanner.h"
 
 Scanner::Scanner(const std::string& source) : src_(source) {}

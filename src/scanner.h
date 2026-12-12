@@ -1,4 +1,3 @@
-// Owner: PS/CSC/23/0206 
 #ifndef SCANNER_H
 #define SCANNER_H
 

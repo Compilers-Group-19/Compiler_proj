@@ -2,3 +2,4 @@ scanner
 parser
 *.exe
 *.o
+demo/demo

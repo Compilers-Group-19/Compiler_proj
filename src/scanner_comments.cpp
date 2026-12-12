@@ -1,4 +1,3 @@
-// Owner: Member 4 - Whitespace and comments
 // Skips spaces, tabs, newlines, "// line" comments and "/* block */" comments.
 // An unterminated block comment is reported as an error token.
 

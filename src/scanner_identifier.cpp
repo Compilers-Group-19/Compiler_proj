@@ -1,4 +1,3 @@
-// Owner: PS/CSC/23/0214
 #include <cctype>
 #include "scanner.h"
 

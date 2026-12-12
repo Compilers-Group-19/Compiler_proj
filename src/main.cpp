@@ -1,5 +1,3 @@
-// Owner: PS/CSC/23/0209
-
 #include <fstream>
 #include <iomanip>
 #include <iostream>
