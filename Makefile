@@ -62,6 +62,20 @@ PHASE3_HDR   += $(wildcard src/codegen/*.h)
 COMPILER_DEFS := -DMINI_CODEGEN
 endif
 
+PHASE5_FILES := src/opt/optimizer.h \
+                src/opt/optimizer.cpp \
+                src/opt/opt_fold.cpp \
+                src/opt/opt_propagate.cpp \
+                src/opt/opt_dead.cpp \
+                src/opt/opt_jumps.cpp \
+                src/opt/peephole.h \
+                src/opt/peephole.cpp
+ifeq ($(words $(wildcard $(PHASE5_FILES))),$(words $(PHASE5_FILES)))
+COMPILER_SRC  += $(wildcard src/opt/*.cpp)
+PHASE3_HDR    += $(wildcard src/opt/*.h)
+COMPILER_DEFS += -DMINI_OPT
+endif
+
 all: $(TARGETS)
 
 scanner: $(SCANNER_SRC) $(HDR)
@@ -96,10 +110,18 @@ test-codegen: compiler
 	./compiler --build tests/run_functions.mini -o run_functions_demo
 	./run_functions_demo
 
+test-opt: compiler
+	./compiler -O tests/run_opt_fold.mini
+	-./compiler --run -O tests/run_opt_fold.mini
+	./compiler -S -O tests/run_functions.mini -o run_functions_opt.s
+
+demo: compiler
+	bash demo/run_demo.sh
+
 check: $(TARGETS)
 	bash tests/run_tests.sh
 
 clean:
-	rm -f scanner parser compiler scanner.exe parser.exe compiler.exe run_functions.s run_functions_demo run_functions_demo.exe
+	rm -f scanner parser compiler scanner.exe parser.exe compiler.exe run_functions.s run_functions_demo run_functions_demo.exe run_functions_opt.s
 
-.PHONY: all test test-parser test-compiler test-codegen check clean
+.PHONY: all test test-parser test-compiler test-codegen test-opt demo check clean

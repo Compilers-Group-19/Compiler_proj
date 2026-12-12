@@ -1,5 +1,4 @@
 // Owner: PS/CSC/23/0208  (Phase 4, Part 10)
-
 #include <fstream>
 #include <iostream>
 #include <sstream>
@@ -17,16 +16,22 @@
 #include "../codegen/target.h"
 #endif
 
+#ifdef MINI_OPT
+#include "../opt/optimizer.h"
+#include "../opt/peephole.h"
+#endif
+
 namespace {
 
 enum class Mode { IR, RUN, ASSEMBLY, BUILD };
 
 const char* const kUsage =
-    "Usage: compiler [--run | -S | --build] [-o <output>] [--target windows|linux] <source-file>\n"
+    "Usage: compiler [--run | -S | --build] [-O] [-o <output>] [--target windows|linux] <source-file>\n"
     "  (no option)  print the intermediate code\n"
     "  --run        run the program\n"
     "  -S           write x86-64 assembly (<source>.s)\n"
-    "  --build      write an executable (needs gcc)\n";
+    "  --build      write an executable (needs gcc)\n"
+    "  -O           optimize the program first (works with every option above)\n";
 
 void waitIfInteractive(bool interactive) {
     if (!interactive) return;
@@ -38,6 +43,15 @@ int finish(int code, bool interactive) {
     waitIfInteractive(interactive);
     return code;
 }
+
+#ifdef MINI_OPT
+void printStats(const OptStats& s) {
+    std::cout << "Optimizer: " << s.instructionsBefore << " -> " << s.instructionsAfter << " instructions ("
+              << s.folded << " folded, " << s.propagated << " propagated, " << s.deadRemoved << " dead, "
+              << s.jumpsSimplified << " jump/label changes, " << s.localsRemoved
+              << " unused local(s), " << s.rounds << " round(s))\n";
+}
+#endif
 
 int usage() {
     std::cerr << kUsage;
@@ -52,17 +66,26 @@ int main(int argc, char* argv[]) {
     std::string targetName;
     Mode mode = Mode::IR;
     bool interactive = false;
+    bool optimize = false;
 
     for (int i = 1; i < argc; i++) {
         std::string arg = argv[i];
         if (arg == "--run") mode = Mode::RUN;
         else if (arg == "-S") mode = Mode::ASSEMBLY;
         else if (arg == "--build") mode = Mode::BUILD;
+        else if (arg == "-O") optimize = true;
         else if (arg == "-o" && i + 1 < argc) output = argv[++i];
         else if (arg == "--target" && i + 1 < argc) targetName = argv[++i];
         else if (path.empty() && !arg.empty() && arg[0] != '-') path = arg;
         else return usage();
     }
+
+#ifndef MINI_OPT
+    if (optimize) {
+        std::cerr << "Error: the optimizer (Phase 5) is not built into this compiler yet\n";
+        return 2;
+    }
+#endif
 
 #ifndef MINI_CODEGEN
     if (mode == Mode::ASSEMBLY || mode == Mode::BUILD || !targetName.empty() || !output.empty()) {
@@ -133,6 +156,11 @@ int main(int argc, char* argv[]) {
     IrGenerator generator(analyzer.info());
     IrProgram ir = generator.generate(*program);
 
+#ifdef MINI_OPT
+    OptStats stats;
+    if (optimize) stats = Optimizer(ir).run();
+#endif
+
     if (mode == Mode::RUN) {
         IrInterpreter interpreter(ir, std::cin, std::cout);
         if (!interpreter.run()) {
@@ -146,6 +174,16 @@ int main(int argc, char* argv[]) {
 #ifdef MINI_CODEGEN
     if (mode == Mode::ASSEMBLY || mode == Mode::BUILD) {
         std::string assembly = CodeGenerator(ir, target).generate();
+#ifdef MINI_OPT
+        if (optimize) {
+            int removedLines = 0;
+            assembly = peephole(assembly, removedLines);
+            if (mode == Mode::ASSEMBLY) {
+                printStats(stats);
+                std::cout << "Peephole: " << removedLines << " assembly line(s) removed or simplified\n";
+            }
+        }
+#endif
         if (mode == Mode::ASSEMBLY) {
             if (output.empty()) output = replaceExtension(path, ".s");
             if (!writeTextFile(output, assembly)) {
@@ -173,9 +211,14 @@ int main(int argc, char* argv[]) {
     }
 #endif
 
-    std::cout << "Intermediate code (three-address code)\n" << std::string(50, '-') << "\n";
+    std::cout << "Intermediate code (three-address code)";
+    if (optimize) std::cout << ", optimized";
+    std::cout << "\n" << std::string(50, '-') << "\n";
     printIr(ir, std::cout);
     std::cout << std::string(50, '-') << "\n";
+#ifdef MINI_OPT
+    if (optimize) printStats(stats);
+#endif
     std::cout << "RESULT: SUCCESS - no semantic errors, intermediate code generated (exit code 0)\n";
     return finish(0, interactive);
 }

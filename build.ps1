@@ -79,6 +79,18 @@ $phase4Files = @(
 )
 $missing4 = @($phase4Files | Where-Object { -not (Test-Path (Join-Path $PSScriptRoot $_)) })
 
+$phase5Files = @(
+    "src\opt\optimizer.h",
+    "src\opt\optimizer.cpp",
+    "src\opt\opt_fold.cpp",
+    "src\opt\opt_propagate.cpp",
+    "src\opt\opt_dead.cpp",
+    "src\opt\opt_jumps.cpp",
+    "src\opt\peephole.h",
+    "src\opt\peephole.cpp"
+)
+$missing5 = @($phase5Files | Where-Object { -not (Test-Path (Join-Path $PSScriptRoot $_)) })
+
 if ($missing.Count -eq 0) {
     $phase3Sources = @(Get-ChildItem -Path (Join-Path $src "semantic"), (Join-Path $src "ir"), (Join-Path $src "driver") -Filter *.cpp | ForEach-Object { $_.FullName })
     $compilerSources = @($all | Where-Object { $_.Name -ne 'main.cpp' -and $_.Name -ne 'main_parser.cpp' } | ForEach-Object { $_.FullName }) + $phase3Sources
@@ -88,6 +100,12 @@ if ($missing.Count -eq 0) {
         $defines = @("-DMINI_CODEGEN")
     } else {
         Write-Host "code generation not built in yet: $($missing4.Count) Phase 4 file(s) still missing" -ForegroundColor Yellow
+    }
+    if ($missing5.Count -eq 0) {
+        $compilerSources += @(Get-ChildItem -Path (Join-Path $src "opt") -Filter *.cpp | ForEach-Object { $_.FullName })
+        $defines += @("-DMINI_OPT")
+    } else {
+        Write-Host "optimizer not built in yet: $($missing5.Count) Phase 5 file(s) still missing" -ForegroundColor Yellow
     }
     $compilerOk = Build "compiler.exe" ($defines + $compilerSources)
     $ok = $ok -and $compilerOk

@@ -64,6 +64,25 @@ function Compare-Output($label, $result, $expectedCode, $name) {
     }
 }
 
+function RunAndBuild($name, $expectedCode, $flags, $inputFile) {
+    $path  = Join-Path $PSScriptRoot "run_$name.mini"
+    $shown = (@("") + $flags) -join " "
+    $result = Invoke-Program $compiler (@("--run") + $flags + @($path)) $inputFile
+    Compare-Output "compiler.exe --run$shown run_$name.mini" $result $expectedCode $name
+
+    if (-not $script:codegen) { return }
+    $exe = Join-Path $work "run_$name.exe"
+    if (Test-Path $exe) { Remove-Item $exe }
+    $build = & $compiler (@("--build") + $flags + @($path, "-o", $exe)) 2>&1 | Out-String
+    if ($LASTEXITCODE -ne 0) {
+        Write-Host "FAIL  compiler.exe --build$shown run_$name.mini (could not build)`n$build" -ForegroundColor Red
+        $script:failures++
+        return
+    }
+    $result = Invoke-Program $exe @() $inputFile
+    Compare-Output "native run_$name.exe (built with --build$shown)" $result $expectedCode $name
+}
+
 function CheckRun($name, $expectedCode) {
     $path      = Join-Path $PSScriptRoot "run_$name.mini"
     $inputFile = Join-Path $PSScriptRoot "run_$name.input"
@@ -71,30 +90,32 @@ function CheckRun($name, $expectedCode) {
         Write-Host "SKIP  run_$name.mini (not in the repository yet)" -ForegroundColor Yellow
         return
     }
-    $result = Invoke-Program $compiler @("--run", $path) $inputFile
-    Compare-Output "compiler.exe --run run_$name.mini" $result $expectedCode $name
-
-    if (-not $script:codegen) { return }
-    $exe = Join-Path $work "run_$name.exe"
-    $build = & $compiler --build $path -o $exe 2>&1 | Out-String
-    if ($LASTEXITCODE -ne 0) {
-        Write-Host "FAIL  compiler.exe --build run_$name.mini (could not build)`n$build" -ForegroundColor Red
-        $script:failures++
-        return
-    }
-    $result = Invoke-Program $exe @() $inputFile
-    Compare-Output "native run_$name.exe (built with --build)" $result $expectedCode $name
+    RunAndBuild $name $expectedCode @() $inputFile
+    if ($script:optimizer) { RunAndBuild $name $expectedCode @("-O") $inputFile }
 }
 
 if (Test-Path $compiler) {
     & $compiler -S (Join-Path $PSScriptRoot "sample.mini") -o (Join-Path $work "probe.s") 2>&1 | Out-Null
     $script:codegen = ($LASTEXITCODE -eq 0)
+    & $compiler -O (Join-Path $PSScriptRoot "sample.mini") 2>&1 | Out-Null
+    $script:optimizer = ($LASTEXITCODE -eq 0)
     Check $compiler "sample.mini"       0 "RESULT: SUCCESS"
     Check $compiler "sem_errors.mini"   1 "35 semantic error(s)"
     Check $compiler "parse_errors.mini" 1 "8 syntax error(s)"
     Check $compiler "errors.mini"       1 "5 lexical error(s)"
     if (-not $script:codegen) {
         Write-Host "SKIP  native builds (code generation is built in once every Phase 4 part is pushed)" -ForegroundColor Yellow
+    }
+    if ($script:optimizer) {
+        $out = & $compiler -O (Join-Path $PSScriptRoot "sample.mini") | Out-String
+        if ($LASTEXITCODE -eq 0 -and $out.Contains("Optimizer:")) {
+            Write-Host "PASS  compiler.exe -O sample.mini" -ForegroundColor Green
+        } else {
+            Write-Host "FAIL  compiler.exe -O sample.mini (no optimizer report)" -ForegroundColor Red
+            $script:failures++
+        }
+    } else {
+        Write-Host "SKIP  optimized runs (the optimizer is built in once every Phase 5 part is pushed)" -ForegroundColor Yellow
     }
     CheckRun "basics"      0
     CheckRun "control"     0
@@ -107,6 +128,8 @@ if (Test-Path $compiler) {
     CheckRun "cg_calls"    0
     CheckRun "cg_memory"   0
     CheckRun "div_zero"    3
+    CheckRun "opt_fold"    3
+    CheckRun "opt_flow"    3
     Remove-Item -Recurse -Force $work
 } else {
     Write-Host "SKIP  compiler tests (compiler.exe is built once every Phase 3 part is pushed)" -ForegroundColor Yellow

@@ -59,21 +59,17 @@ compare_output() {
     fi
 }
 
-check_run() {
-    if [ ! -f "tests/run_$1.mini" ]; then
-        echo "SKIP  run_$1.mini (not in the repository yet)"
-        return
-    fi
-    input=/dev/null
-    [ -f "tests/run_$1.input" ] && input="tests/run_$1.input"
-    "$COMPILER" --run "tests/run_$1.mini" < "$input" > "$WORK/out" 2>&1
+run_and_build() {
+    name="$1"; want="$2"; flag="$3"; input="$4"
+    "$COMPILER" --run $flag "tests/run_$name.mini" < "$input" > "$WORK/out" 2>&1
     code=$?
-    compare_output "$(basename "$COMPILER") --run run_$1.mini" "$WORK/out" "$code" "$2" "$1"
+    compare_output "$(basename "$COMPILER") --run${flag:+ $flag} run_$name.mini" "$WORK/out" "$code" "$want" "$name"
 
     [ "$CODEGEN" = yes ] || return
-    exe="$WORK/run_$1"
-    if ! "$COMPILER" --build "tests/run_$1.mini" -o "$exe" > "$WORK/build" 2>&1; then
-        echo "FAIL  $(basename "$COMPILER") --build run_$1.mini (could not build)"
+    exe="$WORK/run_$name"
+    rm -f "$exe" "$exe.exe"
+    if ! "$COMPILER" --build $flag "tests/run_$name.mini" -o "$exe" > "$WORK/build" 2>&1; then
+        echo "FAIL  $(basename "$COMPILER") --build${flag:+ $flag} run_$name.mini (could not build)"
         head -20 "$WORK/build"
         failures=$((failures + 1))
         return
@@ -81,17 +77,42 @@ check_run() {
     [ -f "$exe.exe" ] && exe="$exe.exe"
     "$exe" < "$input" > "$WORK/out" 2>&1
     code=$?
-    compare_output "native run_$1 (built with --build)" "$WORK/out" "$code" "$2" "$1"
+    compare_output "native run_$name (built with --build${flag:+ $flag})" "$WORK/out" "$code" "$want" "$name"
+}
+
+check_run() {
+    if [ ! -f "tests/run_$1.mini" ]; then
+        echo "SKIP  run_$1.mini (not in the repository yet)"
+        return
+    fi
+    input=/dev/null
+    [ -f "tests/run_$1.input" ] && input="tests/run_$1.input"
+    run_and_build "$1" "$2" "" "$input"
+    [ "$OPT" = yes ] && run_and_build "$1" "$2" "-O" "$input"
 }
 
 if [ -f "$COMPILER" ]; then
     CODEGEN=no
     "$COMPILER" -S tests/sample.mini -o "$WORK/probe.s" > /dev/null 2>&1 && CODEGEN=yes
+    OPT=no
+    "$COMPILER" -O tests/sample.mini > /dev/null 2>&1 && OPT=yes
     check "$COMPILER" sample.mini       0 "RESULT: SUCCESS"
     check "$COMPILER" sem_errors.mini   1 "35 semantic error(s)"
     check "$COMPILER" parse_errors.mini 1 "8 syntax error(s)"
     check "$COMPILER" errors.mini       1 "5 lexical error(s)"
     [ "$CODEGEN" = yes ] || echo "SKIP  native builds (code generation is built in once every Phase 4 part is pushed)"
+    if [ "$OPT" = yes ]; then
+        out=$("$COMPILER" -O tests/sample.mini 2>&1)
+        code=$?
+        if [ "$code" -eq 0 ] && printf '%s' "$out" | grep -qF "Optimizer:"; then
+            echo "PASS  $(basename "$COMPILER") -O sample.mini"
+        else
+            echo "FAIL  $(basename "$COMPILER") -O sample.mini (exit code $code, no optimizer report)"
+            failures=$((failures + 1))
+        fi
+    else
+        echo "SKIP  optimized runs (the optimizer is built in once every Phase 5 part is pushed)"
+    fi
     check_run basics      0
     check_run control     0
     check_run functions   0
@@ -103,6 +124,8 @@ if [ -f "$COMPILER" ]; then
     check_run cg_calls    0
     check_run cg_memory   0
     check_run div_zero    3
+    check_run opt_fold    3
+    check_run opt_flow    3
 else
     echo "SKIP  compiler tests (compiler is built once every Phase 3 part is pushed)"
 fi

@@ -1,13 +1,16 @@
 # Mini Compiler (C++)
 
 Term project: a compiler for the class mini language, built in five phases.
-It now compiles a mini program all the way to a native x86-64 executable
+It compiles a mini program all the way to an optimized native x86-64 executable
 (Windows or Linux):
 
 ```
-source --> scanner --> parser --> semantic analysis --> IR --> x86-64 assembly --> gcc --> executable
-          (Phase 1)   (Phase 2)        (Phase 3)       (3)         (Phase 4)
+source --> scanner --> parser --> semantic analysis --> IR --> optimizer --> x86-64 assembly --> peephole --> gcc --> executable
+          (Phase 1)   (Phase 2)        (Phase 3)       (3)     (Phase 5)       (Phase 4)         (Phase 5)
 ```
+
+**Final demo:** [`docs/DEMO.md`](docs/DEMO.md) has the sample program, the demo script, a
+terminal transcript and screenshots of our compiler building and running it.
 
 Group repository: COMPILER_GROUP_19
 
@@ -17,7 +20,7 @@ Group repository: COMPILER_GROUP_19
 | 2 | Parser | 8 Nov 2026 | Done |
 | 3 | Semantic analysis / IR | 22 Nov 2026 | Done |
 | 4 | Code generation | 6 Dec 2026 | Done |
-| 5 | Optimizer + final demo | 13 Dec 2026 | Not started |
+| 5 | Optimizer + final demo | 13 Dec 2026 | Done |
 
 ## Team Members
 |GitHub Name | Index Numbers|
@@ -38,7 +41,7 @@ Group repository: COMPILER_GROUP_19
 Requires g++ with C++17 support (gcc is also used by `compiler --build`). Three programs are built:
 - `scanner` (Phase 1): prints the tokens
 - `parser` (Phase 2): scanner + parser, prints the syntax tree
-- `compiler` (Phases 3 and 4): the whole compiler
+- `compiler` (Phases 3, 4 and 5): the whole compiler
 
 | Command | Result |
 |---------|--------|
@@ -47,7 +50,8 @@ Requires g++ with C++17 support (gcc is also used by `compiler --build`). Three 
 | `compiler --run prog.mini` | runs the program directly from the intermediate code |
 | `compiler prog.mini` | prints the intermediate code |
 
-Options: `-o <file>` names the output, `--target windows|linux` chooses the assembly target for `-S`.
+Options: `-O` optimizes (with any of the commands above), `-o <file>` names the output,
+`--target windows|linux` chooses the assembly target for `-S`.
 
 Windows (PowerShell), from the project root:
 ```
@@ -58,7 +62,9 @@ Windows (PowerShell), from the project root:
 .\compiler.exe --run tests\sample.mini   run the program
 .\compiler.exe -S tests\sample.mini     x86-64 assembly (tests\sample.s)
 .\compiler.exe --build tests\sample.mini   executable (tests\sample.exe)
+.\compiler.exe --build -O tests\sample.mini   optimized executable
 .\tests\run_tests.ps1                all tests
+.\demo\run_demo.ps1                  the final demo
 ```
 If PowerShell blocks scripts: `powershell -ExecutionPolicy Bypass -File .\build.ps1`
 
@@ -71,7 +77,9 @@ make
 ./compiler --run tests/sample.mini
 ./compiler -S tests/sample.mini
 ./compiler --build tests/sample.mini
+./compiler --build -O tests/sample.mini
 make check
+make demo
 ```
 
 Running a program with no argument asks for a file path.
@@ -82,7 +90,7 @@ Or compile directly with g++:
 ```
 g++ -std=c++17 -Wall -Wextra -O2 -o scanner src/main.cpp src/scanner_*.cpp
 g++ -std=c++17 -Wall -Wextra -O2 -o parser src/main_parser.cpp src/ast_printer.cpp src/parser_*.cpp src/scanner_*.cpp
-g++ -std=c++17 -Wall -Wextra -O2 -DMINI_CODEGEN -o compiler src/driver/*.cpp src/semantic/*.cpp src/ir/*.cpp src/codegen/*.cpp src/ast_printer.cpp src/parser_*.cpp src/scanner_*.cpp
+g++ -std=c++17 -Wall -Wextra -O2 -DMINI_CODEGEN -DMINI_OPT -o compiler src/driver/*.cpp src/semantic/*.cpp src/ir/*.cpp src/codegen/*.cpp src/opt/*.cpp src/ast_printer.cpp src/parser_*.cpp src/scanner_*.cpp
 ```
 
 ## Repository layout
@@ -96,10 +104,18 @@ docs/
   SEMANTIC.md         semantic rules and error messages
   IR.md               the intermediate code and how it is run
   CODEGEN.md          x86-64 code generation and the runtime
+  OPTIMIZER.md        the optimizer passes
+  DEMO.md             the final demo: transcript, screenshots, recording
+  demo/               screenshots (and the recording) of the demo
+demo/
+  demo.mini           the sample program for the final demo
+  run_demo.ps1/.sh    builds the compiler and compiles and runs demo.mini step by step
+  transcript.txt      output of a real run of the demo
 src/                  Phase 1 and 2 sources (scanner, parser, AST, drivers)
   semantic/           Phase 3a: symbol table, type checking
   ir/                 Phase 3b: intermediate code, its generator and interpreter
   codegen/            Phase 4: x86-64 code generator, runtime, gcc driver
+  opt/                Phase 5: IR optimizer and assembly peephole pass
   driver/             the compiler program
 tests/                test programs and the scripts that run them
 .github/workflows/    builds and runs the tests on every push
@@ -246,6 +262,44 @@ mini_f_sq:
 The generated code is deliberately simple (every value goes through memory); Phase 5,
 the optimizer, improves it.
 
+## Phase 5: Optimizer and final demo
+
+`-O` turns on the optimizer (`src/opt/`, details in `docs/OPTIMIZER.md`). It rewrites the
+intermediate code in rounds until nothing changes:
+
+- **constant folding**: `2 * 3` becomes `6`, with the same wrap-around and division rules as
+  the interpreter; division by zero is never folded, so it still fails at run time;
+- **constant and copy propagation** inside each basic block;
+- **dead code**: assignments nobody reads, unused locals, temporary copies;
+- **jumps**: `if (true)` / `if (false)` / `while (false)`, jumps to jumps, unreachable code
+  after `return`, unused labels.
+
+After code generation a **peephole** pass removes stores that are loaded straight back and
+jumps to the next line.
+
+```
+compiler -O program.mini            optimized intermediate code and a report
+compiler --build -O program.mini    optimized executable
+```
+
+Example report for `tests/run_cg_math.mini`: 194 -> 142 IR instructions, and the assembly
+shrinks from 862 to 461 lines. The optimized program prints exactly the same output.
+
+| File | Contents |
+|------|----------|
+| `src/opt/optimizer.h`, `optimizer.cpp` | the optimizer class, its rounds and report |
+| `src/opt/opt_fold.cpp` | constant folding |
+| `src/opt/opt_propagate.cpp` | constant and copy propagation |
+| `src/opt/opt_dead.cpp` | dead code |
+| `src/opt/opt_jumps.cpp` | jumps and unreachable code |
+| `src/opt/peephole.h`, `peephole.cpp` | assembly peephole pass |
+
+**Final demo.** `demo/demo.mini` is a small program in the mini language (functions,
+recursion, loops, arrays, floats, strings). `.\demo\run_demo.ps1` (or `bash demo/run_demo.sh`)
+builds the compiler, runs the program with the interpreter, builds it as an optimized
+native executable and runs that. The transcript, screenshots and recording instructions are
+in [`docs/DEMO.md`](docs/DEMO.md).
+
 ## Tests
 
 | File | Purpose |
@@ -260,6 +314,7 @@ the optimizer, improves it.
 | `tests/sem_errors.mini` | one example of each semantic error (35 reported in one run) |
 | `tests/run_*.mini` | programs run with `compiler --run` and built with `compiler --build`; both outputs must match `tests/run_*.expected` (input from `run_*.input`) |
 | `tests/run_cg_*.mini`, `tests/run_div_zero.mini` | Phase 4 edge cases: integer wrap-around, float printing, many arguments, deep recursion, large local arrays, strings with `\0` |
+| `tests/run_opt_*.mini` | Phase 5: programs full of constants, dead code and constant conditions, to check the optimizer changes nothing the program prints |
 
 Run them all after building:
 ```
@@ -267,7 +322,8 @@ Run them all after building:
 bash tests/run_tests.sh       (Linux / macOS / Git Bash)
 make check                    (same, via make)
 ```
-Each `tests/run_*.mini` program is checked twice: once with `compiler --run` and once as a
-native executable built with `compiler --build`.
+Each `tests/run_*.mini` program is checked four times: with `compiler --run`, with
+`compiler --run -O`, as a native executable built with `compiler --build`, and built with
+`compiler --build -O`. All four must print the same output.
 
 Every push to GitHub builds the project and runs the tests on Linux and Windows (see the Actions tab).
