@@ -1,4 +1,3 @@
-// Owner: PS/CSC/23/0208
 #include <sstream>
 #include <vector>
 #include "peephole.h"
