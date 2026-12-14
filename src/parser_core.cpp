@@ -1,4 +1,3 @@
-// parser_core.cpp  (Part 4)
 // The basic machinery every grammar rule relies on:
 //   - looking at and consuming tokens: advance, match, matchAny, consume
 //   - building and recording syntax errors: makeError, report

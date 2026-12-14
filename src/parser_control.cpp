@@ -1,6 +1,3 @@
-// OWNER: PS/CSC/23/0208
-
-
 #include "parser.h"
 #include "parser_util.h"
 #include <utility>

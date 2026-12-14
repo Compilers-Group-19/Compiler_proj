@@ -1,6 +1,3 @@
-// parser_expressions.cpp  (Part 6)
-// PS/CSC/23/0211
-
 #include "parser.h"
 #include "parser_util.h"
 #include <utility>

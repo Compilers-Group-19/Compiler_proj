@@ -1,4 +1,3 @@
-// Created by index PS/CSC/23/0214
 // The tightest-binding parts of an expression: unary operators, function
 // calls, array indexing, literals, names and parenthesised expressions.
 //

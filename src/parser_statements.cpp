@@ -1,4 +1,3 @@
-// PS/CSC/23/0210
 // The statement dispatcher plus the simple statements: variable declarations,
 // blocks and expression statements.
 //
